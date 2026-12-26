@@ -156,14 +156,16 @@ function criar(){
   [["CAPITAL",0,["#1466ff","#0d52d6","#2a7bff"]],["CRAFT",8,["#b9b6b3","#a5a29f","#cbc8c5"]]].forEach(([p,linha,cores])=>{
     const ini=(43-(p.length*6-1))/2;
     [...p].forEach((l,n)=>F[l].split(" ").forEach((r,j)=>[...r].forEach((v,i)=>{
-      if(v==="1")blocos.push({x:(ini+n*6+i)*T,y:(linha+j+.5)*T,vida:3,cores,g:Array.from({length:16},()=>cores[Math.random()*3|0])});
+      if(v==="1")blocos.push({x:(ini+n*6+i)*T,y:(linha+j+.5)*T,vida:3,cores,q:H+(ini+n*6+i)*9+(5-j)*14+Math.random()*30,g:Array.from({length:16},()=>cores[Math.random()*3|0])});
     })));
   });
 }
 function desenhar(){
   x.clearRect(0,0,W,H);
-  x.fillStyle="#000";blocos.forEach(b=>x.fillRect(b.x-3,b.y-3,T+6,T+10));
-  blocos.forEach(b=>{
+  x.fillStyle="#000";blocos.forEach(b=>x.fillRect(b.x-3,b.y-b.q-3,T+6,T+10));
+  let caindo=false;
+  blocos.forEach(o=>{
+    const b={...o,y:o.y-o.q};if(o.q>0){o.q=Math.max(0,o.q-13);caindo=true}
     x.fillStyle="#0007";x.fillRect(b.x,b.y+T,T,5);
     b.g.forEach((c,k)=>{x.fillStyle=c;x.fillRect(b.x+(k%4)*4,b.y+(k>>2)*4,4,4)});
     x.fillStyle="#000b";
@@ -172,7 +174,7 @@ function desenhar(){
   });
   pos.forEach(p=>{x.fillStyle=p.c;x.fillRect(p.x,p.y,5,5);p.x+=p.vx;p.y+=p.vy;p.vy+=.5});
   pos=pos.filter(p=>p.y<H);
-  if(pos.length)requestAnimationFrame(desenhar);else ativo=false;
+  if(pos.length||caindo)requestAnimationFrame(desenhar);else ativo=false;
 }
 function pintar(){if(!ativo){ativo=true;requestAnimationFrame(desenhar)}}
 let ultimo=0;
@@ -192,7 +194,7 @@ function bater(e){
 cv.addEventListener("pointerdown",bater);cv.addEventListener("pointermove",bater);
 criar();pintar();
 const v=document.getElementById("intro");
-function mostrar(){v.hidden=true;v.style.display="none";document.getElementById("titulo").hidden=false}
+function mostrar(){v.hidden=true;v.style.display="none";if(!document.getElementById("titulo").hidden)return;document.getElementById("titulo").hidden=false;criar();pintar()}
 v.addEventListener("ended",mostrar,{once:true});v.addEventListener("error",mostrar);
 setTimeout(()=>{if(v.paused)mostrar()},1500);
 })();
