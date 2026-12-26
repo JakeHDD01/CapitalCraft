@@ -113,7 +113,15 @@ const url = c => "https://www.youtube.com/" + (c.startsWith("@") ? c : "channel/
 function el(tag, props, ...filhos){const e=Object.assign(document.createElement(tag),props);e.append(...filhos);return e}
 function abrir(nome){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===nome))}
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>abrir(b.dataset.s));
-$("sorteio").onclick=()=>location.href=url(CANAIS[Math.floor(Math.random()*CANAIS.length)]);
+// Sorteia um participante que grava e abre o painel dele
+$("sorteio").onclick=()=>{
+  const cards=document.querySelectorAll(".card");if(!cards.length)return;
+  abrir("participantes");
+  const card=cards[Math.floor(Math.random()*CANAIS.length)];
+  if(!card.classList.contains("on"))card.click();
+  card.style.scrollMarginTop="70px";
+  setTimeout(()=>card.scrollIntoView({behavior:"smooth"}),50);
+};
 JORNAL.forEach(n=>$("noticias").append(el("article",{},el("h3",{textContent:n.titulo}),el("p",{textContent:n.texto}))));
 
 fetch("dados.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(dados=>{
@@ -232,11 +240,17 @@ function quadro(t){
   x.fillStyle="#fff";for(let i=0;i<W;i+=60)x.fillRect(i,279,30,4);
   gente.forEach(g=>{
     g.x+=g.v;if(g.x<30||g.x>W-40)g.v*=-1;
-    if(!g.img.complete)return;
+    if(!g.img.complete||!g.img.width)return;
     const px=Math.round(g.x),p=Math.round(Math.sin(t/140+g.x/9)*3),y=154;
-    parte(g,4,20,4,12,px,y+60+Math.min(p,0));parte(g,4,20,4,12,px+12,y+60+Math.min(-p,0));
-    parte(g,44,20,4,12,px-12,y+24+p);parte(g,44,20,4,12,px+24,y+24-p);
-    parte(g,20,20,8,12,px,y+24);parte(g,8,8,8,8,px,y);parte(g,40,8,8,8,px,y);
+    if(g.a===undefined){const k=el("canvas",{width:g.img.width,height:g.img.height}).getContext("2d");k.drawImage(g.img,0,0);const e=g.img.width/64;g.a=k.getImageData(54*e,20*e,1,1).data[3]?4:3}
+    const a=g.a, pe=y+60+Math.min(p,0), pd=y+60+Math.min(-p,0);
+    // cada parte: camada de baixo e depois a de cima (roupa, cabelo)
+    parte(g,4,20,4,12,px,pe);parte(g,4,36,4,12,px,pe);
+    parte(g,20,52,4,12,px+12,pd);parte(g,4,52,4,12,px+12,pd);
+    parte(g,44,20,a,12,px-a*3,y+24+p);parte(g,44,36,a,12,px-a*3,y+24+p);
+    parte(g,36,52,a,12,px+24,y+24-p);parte(g,52,52,a,12,px+24,y+24-p);
+    parte(g,20,20,8,12,px,y+24);parte(g,20,36,8,12,px,y+24);
+    parte(g,8,8,8,8,px,y);parte(g,40,8,8,8,px,y);
     x.font="14px 'Pixelify Sans',monospace";x.textAlign="center";x.fillStyle="#000a";const w=x.measureText(g.nome).width+8;
     x.fillRect(px+12-w/2,y-22,w,18);x.fillStyle="#fff";x.fillText(g.nome,px+12,y-9);
   });
