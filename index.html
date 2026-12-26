@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CapitalCraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#08121f;color:#fff;font:500 17px/1.5 'Pixelify Sans',monospace;text-align:center}
+main{max-width:900px;margin:auto;padding:16px}
+.topo{width:100%;max-width:560px;aspect-ratio:848/480;mix-blend-mode:screen;display:block;margin:auto;object-fit:contain}
+nav{max-width:420px;margin:16px auto;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mc{font:inherit;color:#fff;cursor:pointer;padding:12px;border:3px solid #000;text-shadow:2px 2px #0008;text-decoration:none;box-shadow:inset 3px 3px #fff4,inset -3px -4px #0006;
+background:var(--c,#555) repeating-conic-gradient(#0000 0 25%,#0000001a 0 50%) 0 0/8px 8px}
+.mc:hover,.mc:focus-visible{outline:3px solid #fff}
+.larga{grid-column:1/-1;font-size:1.2rem}
+section{display:none;padding:20px 0}section.on{display:block}
+h2{font-size:2rem;margin-bottom:12px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grade a{overflow-wrap:anywhere}
+.foto{width:96px;height:96px;display:block;margin:0 auto 8px;border:3px solid #000}
+.video img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:6px}
+.city{max-width:100%}
+article{background:#f1e6c8;color:#2a2015;border:3px solid #000;padding:16px;margin-bottom:12px;text-align:left}
+</style>
+</head>
+<body><main>
+<video class="topo" id="intro" src="intro.mp4" poster="logo.jpg" autoplay muted playsinline></video>
+<nav>
+<button class="mc larga" data-s="participantes" style="--c:#356f94">Participantes</button>
+<button class="mc" id="sorteio">Canal aleatório</button>
+<button class="mc" data-s="videos" style="--c:#a03a3a">Vídeos ▶</button>
+<button class="mc" data-s="jornal" style="--c:#8c6f3f">Jornal 📰</button>
+<button class="mc" data-s="city" style="--c:#3f6c99">Capital City 🏙️</button>
+</nav>
+<section id="participantes" class="on"><h2>Participantes</h2><div class="grade" id="gente"></div></section>
+<section id="videos"><h2>Últimos vídeos</h2><div class="grade" id="lista"></div></section>
+<section id="jornal"><h2>Jornal da Capital</h2><div id="noticias"></div></section>
+<section id="city"><h2>Capital City</h2><img class="city" src="logo.jpg" alt="Logo CapitalCraft"><p>Em breve.</p></section>
+</main>
+<script>
+// Notícias do jornal: adicione novas no começo da lista
+const JORNAL = [{titulo:"Primeira edição", texto:"Em breve, as notícias da cidade."}];
+const CANAIS = ["@mr.squuiid","@felipegamer001","@revanzin","@reversyplayer","@Gooldbr","@guzen_mcaddon","@JakeF0xx0","UC4c-vlgmQtRO0HePwl8tDlQ","@akabame","@gg_manoo"];
+const $ = id => document.getElementById(id);
+const url = c => "https://www.youtube.com/" + (c.startsWith("@") ? c : "channel/" + c);
+function el(tag, props, ...filhos){const e=Object.assign(document.createElement(tag),props);e.append(...filhos);return e}
+function abrir(nome){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===nome))}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>abrir(b.dataset.s));
+$("sorteio").onclick=()=>location.href=url(CANAIS[Math.floor(Math.random()*CANAIS.length)]);
+JORNAL.forEach(n=>$("noticias").append(el("article",{},el("h3",{textContent:n.titulo}),el("p",{textContent:n.texto}))));
+$("intro").onended=e=>e.target.load();
+$("intro").addEventListener("ended",e=>e.target.removeAttribute("autoplay"));
+
+fetch("dados.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(dados=>{
+  CANAIS.forEach(c=>{
+    const d=dados[c]||{}, nome=d.nome||(c.startsWith("@")?c.slice(1):"VGBIEL");
+    const img=el("img",{className:"foto",alt:"",referrerPolicy:"no-referrer",src:d.foto||"https://unavatar.io/youtube/"+c.replace("@","")});
+    $("gente").append(el("a",{className:"mc",href:url(c),target:"_blank"},img,nome));
+  });
+  const videos=CANAIS.filter(c=>dados[c]?.video).map(c=>({...dados[c].video,nome:dados[c].nome})).sort((a,b)=>b.data.localeCompare(a.data));
+  videos.forEach(v=>$("lista").append(el("a",{className:"mc video",href:"https://youtu.be/"+v.id,target:"_blank"},
+    el("img",{src:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,alt:""}),el("p",{textContent:v.nome}),el("small",{textContent:v.titulo}))));
+  if(!videos.length)$("lista").textContent="Os vídeos aparecem depois da primeira atualização automática.";
+});
+</script>
+</body></html>
