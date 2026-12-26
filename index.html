@@ -39,11 +39,14 @@ article{background:#f1e6c8;color:#2a2015;border:3px solid #000;padding:16px;marg
 #painel iframe{width:100%;aspect-ratio:16/9;border:2px solid #333;margin:10px 0}
 #painel .mc{display:inline-block;margin:0 8px 8px 0}
 .fechar{position:absolute;top:10px;right:10px}
+#titulo{position:relative;padding:12px 0 26px}#blocos{width:100%;max-width:640px;touch-action:none;cursor:crosshair}
+#frase{position:absolute;right:0;bottom:4px;color:#ff5;text-shadow:2px 2px #000;transform:rotate(-10deg);pointer-events:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.4.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body><main>
 <video class="topo" id="intro" src="intro.mp4" poster="logo.jpg" autoplay muted playsinline></video>
+<div id="titulo" hidden><canvas id="blocos" role="img" aria-label="CapitalCraft"></canvas><p id="frase">Construa seu império!</p></div>
 <nav>
 <button class="mc larga" data-s="participantes" style="--c:#356f94">Participantes</button>
 <button class="mc" id="sorteio">Canal aleatório</button>
@@ -95,8 +98,6 @@ function abrir(nome){document.querySelectorAll("section").forEach(s=>s.classList
 document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>abrir(b.dataset.s));
 $("sorteio").onclick=()=>location.href=url(CANAIS[Math.floor(Math.random()*CANAIS.length)]);
 JORNAL.forEach(n=>$("noticias").append(el("article",{},el("h3",{textContent:n.titulo}),el("p",{textContent:n.texto}))));
-$("intro").onended=e=>e.target.load();
-$("intro").addEventListener("ended",e=>e.target.removeAttribute("autoplay"));
 
 fetch("dados.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(dados=>{
   let viewer, atual;
@@ -143,5 +144,57 @@ fetch("dados.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}))
     el("img",{src:`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`,alt:""}),el("p",{textContent:v.nome}),el("small",{textContent:v.titulo}))));
   if(!videos.length)$("lista").textContent="Os vídeos aparecem depois da primeira atualização automática.";
 });
+</script>
+<script>
+(()=>{
+const F={C:"11111 11000 11000 11000 11000 11111",A:"11111 11011 11011 11111 11011 11011",P:"11111 11011 11011 11111 11000 11000",I:"11111 01110 01110 01110 01110 11111",T:"11111 01110 01110 01110 01110 01110",L:"11000 11000 11000 11000 11000 11111",R:"11110 11011 11011 11110 11011 11011",F:"11111 11000 11111 11000 11000 11000"};
+const cv=document.getElementById("blocos"),x=cv.getContext("2d"),T=16,W=43*T,H=15*T;
+cv.width=W;cv.height=H;
+let blocos,pos=[],ativo=false;
+function criar(){
+  blocos=[];
+  [["CAPITAL",0,["#1466ff","#0d52d6","#2a7bff"]],["CRAFT",8,["#b9b6b3","#a5a29f","#cbc8c5"]]].forEach(([p,linha,cores])=>{
+    const ini=(43-(p.length*6-1))/2;
+    [...p].forEach((l,n)=>F[l].split(" ").forEach((r,j)=>[...r].forEach((v,i)=>{
+      if(v==="1")blocos.push({x:(ini+n*6+i)*T,y:(linha+j+.5)*T,vida:3,cores,g:Array.from({length:16},()=>cores[Math.random()*3|0])});
+    })));
+  });
+}
+function desenhar(){
+  x.clearRect(0,0,W,H);
+  x.fillStyle="#000";blocos.forEach(b=>x.fillRect(b.x-3,b.y-3,T+6,T+10));
+  blocos.forEach(b=>{
+    x.fillStyle="#0007";x.fillRect(b.x,b.y+T,T,5);
+    b.g.forEach((c,k)=>{x.fillStyle=c;x.fillRect(b.x+(k%4)*4,b.y+(k>>2)*4,4,4)});
+    x.fillStyle="#000b";
+    if(b.vida<3)[[6,6],[8,8],[10,6],[4,10]].forEach(p=>x.fillRect(b.x+p[0],b.y+p[1],3,3));
+    if(b.vida<2)[[2,2],[12,12],[12,3],[2,13],[8,13],[7,1]].forEach(p=>x.fillRect(b.x+p[0],b.y+p[1],3,3));
+  });
+  pos.forEach(p=>{x.fillStyle=p.c;x.fillRect(p.x,p.y,5,5);p.x+=p.vx;p.y+=p.vy;p.vy+=.5});
+  pos=pos.filter(p=>p.y<H);
+  if(pos.length)requestAnimationFrame(desenhar);else ativo=false;
+}
+function pintar(){if(!ativo){ativo=true;requestAnimationFrame(desenhar)}}
+let ultimo=0;
+function bater(e){
+  if(e.type==="pointermove"&&(!e.buttons||Date.now()-ultimo<90))return;
+  ultimo=Date.now();
+  const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*W/r.width,my=(e.clientY-r.top)*H/r.height;
+  blocos=blocos.filter(b=>{
+    if(Math.hypot(b.x+8-mx,b.y+8-my)>T*1.3)return true;
+    const morreu=--b.vida<1;
+    for(let k=0;k<(morreu?8:2);k++)pos.push({x:b.x+8,y:b.y+8,vx:Math.random()*6-3,vy:-Math.random()*5,c:b.cores[k%3]});
+    return !morreu;
+  });
+  if(!blocos.length)setTimeout(()=>{criar();pintar()},1500);
+  pintar();
+}
+cv.addEventListener("pointerdown",bater);cv.addEventListener("pointermove",bater);
+criar();pintar();
+const v=document.getElementById("intro");
+function mostrar(){v.hidden=true;v.style.display="none";document.getElementById("titulo").hidden=false}
+v.addEventListener("ended",mostrar,{once:true});v.addEventListener("error",mostrar);
+setTimeout(()=>{if(v.paused)mostrar()},1500);
+})();
 </script>
 </body></html>
