@@ -39,7 +39,7 @@ article{background:#f1e6c8;color:#2a2015;border:3px solid #000;padding:16px;marg
 #painel iframe{width:100%;aspect-ratio:16/9;border:2px solid #333;margin:10px 0}
 #painel .mc{display:inline-block;margin:0 8px 8px 0}
 .fechar{position:absolute;top:10px;right:10px}
-#titulo{position:relative;padding:12px 0 26px}#blocos{width:100%;max-width:640px;touch-action:none;cursor:crosshair}
+#titulo{position:relative;padding:12px 0 26px}#blocos,.blocos{width:100%;max-width:640px;touch-action:none;cursor:crosshair}
 #frase{position:absolute;right:0;bottom:4px;color:#ff5;text-shadow:2px 2px #000;transform:rotate(-10deg);pointer-events:none}
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;background:#08121fee;border-bottom:3px solid #000;padding:10px}
 header b{margin-right:auto}header a{color:#cfe0ff;text-decoration:none}
@@ -48,11 +48,11 @@ main{position:relative}
 body::before{content:"";position:absolute;left:0;right:0;top:0;height:620px;opacity:.35;filter:blur(3px);z-index:-1;
 background:repeating-linear-gradient(90deg,#0000 0 9px,#ffd86a55 9px 13px,#0000 13px 23px) 0 100%/100% 45% no-repeat,linear-gradient(90deg,#000 0 8%,#0000 8% 12%,#000 12% 25%,#0000 25% 31%,#000 31% 44%,#0000 44% 58%,#000 58% 70%,#0000 70% 76%,#000 76% 92%,#0000 92%) 0 100%/100% 55% no-repeat}
 body{isolation:isolate}
-#moedas{display:flex;justify-content:center;align-items:flex-end;gap:1%;max-width:640px;margin:auto}
-#moedas img{animation:cai .7s cubic-bezier(.3,1.6,.6,1) backwards,flutua 3s ease-in-out 2.5s infinite alternate}
+#moedas,.moedas{display:flex;justify-content:center;align-items:flex-end;gap:1%;max-width:640px;margin:auto}
+#moedas img,.moedas img{animation:cai .7s cubic-bezier(.3,1.6,.6,1) backwards,flutua 3s ease-in-out 2.5s infinite alternate}
 @keyframes cai{from{opacity:0;transform:translateY(-160px) rotateY(360deg)}}
 @keyframes flutua{to{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){#moedas img{animation:none}}
+@media(prefers-reduced-motion:reduce){#moedas img,.moedas img{animation:none}}
 #rua{overflow-x:auto;border:3px solid #000}#moradores{display:block}
 #chao{height:96px;margin-top:40px;background:repeating-conic-gradient(#0000 0 25%,#0003 0 50%) 0 0/16px 16px,linear-gradient(#5a9e3c 0 16px,#6b4a30 16px)}
 footer{background:#2a1d14;padding:20px}
@@ -72,7 +72,7 @@ footer{background:#2a1d14;padding:20px}
 <section id="participantes" class="on"><div class="cab"><h2>Participantes</h2><p id="total"></p></div><div id="gente"></div></section>
 <section id="videos"><h2>Últimos vídeos</h2><div class="grade" id="lista"></div></section>
 <section id="jornal"><h2>Jornal da Capital</h2><div id="noticias"></div></section>
-<section id="city"><h2>Capital City</h2><img class="city" src="logo.jpg" alt="Logo CapitalCraft"><p id="total-m"></p><div id="rua"><canvas id="moradores"></canvas></div><p>Arraste para o lado para ver a rua.</p></section>
+<section id="city"><h2>Capital City</h2><div id="logo-city"><div class="moedas"></div><canvas id="blocos2" class="blocos" role="img" aria-label="CapitalCraft"></canvas></div><p id="total-m"></p><div id="rua"><canvas id="moradores"></canvas></div><p>Arraste para o lado para ver a rua.</p></section>
 </main>
 <div id="chao"></div>
 <footer>CapitalCraft<br><small>Não afiliado à Mojang nem à Microsoft.</small></footer>
@@ -171,9 +171,10 @@ fetch("dados.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}))
 });
 </script>
 <script>
-(()=>{
+document.querySelector("#logo-city .moedas").innerHTML=document.getElementById("moedas").innerHTML;
+["blocos","blocos2"].forEach(id=>{
 const F={C:"11111 11000 11000 11000 11000 11111",A:"11111 11011 11011 11111 11011 11011",P:"11111 11011 11011 11111 11000 11000",I:"11111 01110 01110 01110 01110 11111",T:"11111 01110 01110 01110 01110 01110",L:"11000 11000 11000 11000 11000 11111",R:"11110 11011 11011 11110 11011 11011",F:"11111 11000 11111 11000 11000 11000"};
-const cv=document.getElementById("blocos"),x=cv.getContext("2d"),T=16,W=43*T,H=15*T;
+const cv=document.getElementById(id),x=cv.getContext("2d"),T=16,W=43*T,H=15*T;
 cv.width=W;cv.height=H;
 let blocos,pos=[],ativo=false;
 function criar(){
@@ -218,7 +219,7 @@ function bater(e){
 }
 cv.addEventListener("pointerdown",bater);cv.addEventListener("pointermove",bater);
 criar();pintar();
-})();
+});
 </script>
 <script>
 document.querySelectorAll("[data-ir]").forEach(a=>a.onclick=e=>{e.preventDefault();abrir(a.dataset.ir);document.getElementById(a.dataset.ir).scrollIntoView({behavior:"smooth"})});
