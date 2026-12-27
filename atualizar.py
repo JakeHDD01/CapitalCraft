@@ -19,7 +19,14 @@ for c in canais:
         meta = lambda n: html.unescape(re.search(f'<meta property="og:{n}" content="([^"]*)"', p).group(1))
         d = dados.setdefault(c, {})
         d.update(nome=meta("title"), foto=meta("image"))
-        e = ET.fromstring(baixar("https://www.youtube.com/feeds/videos.xml?channel_id=" + cid)).find("a:entry", ns)
+        # UULF = lista de envios sem Shorts; se o canal não tiver, usa todos os envios
+        feed = "https://www.youtube.com/feeds/videos.xml?"
+        try:
+            e = ET.fromstring(baixar(feed + "playlist_id=UULF" + cid[2:])).find("a:entry", ns)
+        except Exception:
+            e = None
+        if e is None:
+            e = ET.fromstring(baixar(feed + "channel_id=" + cid)).find("a:entry", ns)
         if e is not None:
             d["video"] = {"id": e.findtext("yt:videoId", namespaces=ns), "titulo": e.findtext("a:title", namespaces=ns), "data": e.findtext("a:published", namespaces=ns)}
         print("ok", c)
